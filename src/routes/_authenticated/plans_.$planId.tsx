@@ -38,7 +38,7 @@ function Builder() {
   const all = sessions.data ?? [];
   const refresh = () => invalidate("program-sessions", "plan", "programs", "session");
 
-  async function updatePlan(patch: Partial<typeof p>) {
+  async function updatePlan(patch: any) {
     const { error } = await supabase.from("programs").update(patch).eq("id", planId);
     if (error) return toast.error(error.message);
     refresh();
@@ -67,11 +67,11 @@ function Builder() {
     await supabase.from("program_sessions").delete().eq("id", id);
     refresh();
   }
-  async function patchSession(id: string, patch: Record<string, unknown>) {
+  async function patchSession(id: string, patch: any) {
     const { error } = await supabase.from("program_sessions").update(patch).eq("id", id);
     if (error) toast.error(error.message); else refresh();
   }
-  async function patchSE(id: string, patch: Record<string, unknown>) {
+  async function patchSE(id: string, patch: any) {
     const { error } = await supabase.from("session_exercises").update(patch).eq("id", id);
     if (error) toast.error(error.message); else refresh();
   }

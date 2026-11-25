@@ -27,7 +27,7 @@ function SettingsPage() {
   useEffect(() => setPerm(permissionState()), []);
   if (!p) return <Loading />;
 
-  async function save(patch: Partial<typeof p>) {
+  async function save(patch: any) {
     const { error } = await supabase.from("profiles").update(patch).eq("id", p!.id);
     if (error) return toast.error(error.message);
     await invalidate("me");

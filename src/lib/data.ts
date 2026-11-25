@@ -18,9 +18,9 @@ export type SessionWithExercises = ProgramSession & {
   session_exercises: (SessionExercise & { exercises: Exercise | null })[];
 };
 
-function must<T>(r: { data: T | null; error: { message: string } | null }): T {
+function must<T>(r: { data: T; error: { message: string } | null }): T {
   if (r.error) throw new Error(r.error.message);
-  return r.data as T;
+  return r.data;
 }
 
 export const CATEGORY_LABELS: Record<string, string> = {
@@ -194,11 +194,11 @@ export async function activatePlan(opts: { userId: string; programId: string; wo
 
 /** Copy a plan (with all weeks, workouts and exercises) into the user's own private plans. */
 export async function duplicatePlan(programId: string, userId: string) {
-  const p = must(await supabase.from("programs").select("*").eq("id", programId).single());
-  const np = must(await supabase.from("programs").insert({ name: `${p.name} (copy)`, description: p.description, goals: p.goals, weeks: p.weeks, owner_id: userId, is_published: false }).select().single());
+  const p = must(await supabase.from("programs").select("*").eq("id", programId).single())!;
+  const np = must(await supabase.from("programs").insert({ name: `${p.name} (copy)`, description: p.description, goals: p.goals, weeks: p.weeks, owner_id: userId, is_published: false }).select().single())!;
   const sessions = must(await supabase.from("program_sessions").select("*, session_exercises(*)").eq("program_id", programId));
   for (const s of sessions) {
-    const ns = must(await supabase.from("program_sessions").insert({ program_id: np.id, week: s.week, position: s.position, name: s.name, description: s.description, est_minutes: s.est_minutes }).select().single());
+    const ns = must(await supabase.from("program_sessions").insert({ program_id: np.id, week: s.week, position: s.position, name: s.name, description: s.description, est_minutes: s.est_minutes }).select().single())!;
     if (s.session_exercises.length) {
       must(await supabase.from("session_exercises").insert(s.session_exercises.map((e) => ({ session_id: ns.id, exercise_id: e.exercise_id, position: e.position, sets: e.sets, reps: e.reps, hold_seconds: e.hold_seconds, rest_seconds: e.rest_seconds, notes: e.notes }))));
     }
