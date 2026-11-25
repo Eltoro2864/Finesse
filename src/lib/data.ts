@@ -1,0 +1,193 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+import { planDates, programOrder } from "./schedule";
+import { fromISODate } from "./dates";
+
+export type Profile = Tables<"profiles">;
+export type Exercise = Tables<"exercises">;
+export type Program = Tables<"programs">;
+export type ProgramSession = Tables<"program_sessions">;
+export type SessionExercise = Tables<"session_exercises">;
+export type Scheduled = Tables<"scheduled_sessions">;
+export type WorkoutLog = Tables<"workout_logs">;
+export type SetLog = Tables<"set_logs">;
+export type Challenge = Tables<"challenges">;
+
+export type SessionWithExercises = ProgramSession & {
+  session_exercises: (SessionExercise & { exercises: Exercise | null })[];
+};
+
+function must<T>(r: { data: T | null; error: { message: string } | null }): T {
+  if (r.error) throw new Error(r.error.message);
+  return r.data as T;
+}
+
+export const CATEGORY_LABELS: Record<string, string> = {
+  arms: "Arms",
+  core: "Core",
+  upper_body: "Upper body",
+  lower_body: "Lower body",
+  full_body: "Full body",
+};
+
+export function useMe() {
+  return useQuery({
+    queryKey: ["me"],
+    queryFn: async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return null;
+      const profile = must(await supabase.from("profiles").select("*").eq("id", u.user.id).maybeSingle());
+      const roles = must(await supabase.from("user_roles").select("role").eq("user_id", u.user.id));
+      return { user: u.user, profile: profile as Profile | null, isOwner: roles.some((r) => r.role === "owner") };
+    },
+  });
+}
+
+export function useEnrollment() {
+  return useQuery({
+    queryKey: ["enrollment"],
+    queryFn: async () =>
+      must(
+        await supabase
+          .from("enrollments")
+          .select("*, programs(*)")
+          .eq("is_active", true)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      ),
+  });
+}
+
+export function usePrograms() {
+  return useQuery({
+    queryKey: ["programs"],
+    queryFn: async () => must(await supabase.from("programs").select("*").order("created_at")),
+  });
+}
+
+export function useProgramSessions(programId: string | undefined) {
+  return useQuery({
+    queryKey: ["program-sessions", programId],
+    enabled: !!programId,
+    queryFn: async () => {
+      const rows = must(
+        await supabase
+          .from("program_sessions")
+          .select("*, session_exercises(*, exercises(*))")
+          .eq("program_id", programId!),
+      ) as SessionWithExercises[];
+      rows.sort(programOrder);
+      rows.forEach((r) => r.session_exercises.sort((a, b) => a.position - b.position));
+      return rows;
+    },
+  });
+}
+
+export function useSession(sessionId: string) {
+  return useQuery({
+    queryKey: ["session", sessionId],
+    queryFn: async () => {
+      const r = must(
+        await supabase
+          .from("program_sessions")
+          .select("*, session_exercises(*, exercises(*)), programs(name)")
+          .eq("id", sessionId)
+          .maybeSingle(),
+      ) as (SessionWithExercises & { programs: { name: string } | null }) | null;
+      r?.session_exercises.sort((a, b) => a.position - b.position);
+      return r;
+    },
+  });
+}
+
+export function useSchedule(enrollmentId: string | undefined) {
+  return useQuery({
+    queryKey: ["schedule", enrollmentId],
+    enabled: !!enrollmentId,
+    queryFn: async () =>
+      must(
+        await supabase
+          .from("scheduled_sessions")
+          .select("*, program_sessions(id, name, week, position, est_minutes)")
+          .eq("enrollment_id", enrollmentId!)
+          .order("scheduled_date"),
+      ),
+  });
+}
+
+export function useRestDays() {
+  return useQuery({
+    queryKey: ["rest-days"],
+    queryFn: async () => must(await supabase.from("rest_days").select("day")).map((r) => r.day),
+  });
+}
+
+export function useLogs() {
+  return useQuery({
+    queryKey: ["logs"],
+    queryFn: async () =>
+      must(await supabase.from("workout_logs").select("*").order("completed_at", { ascending: false })),
+  });
+}
+
+export function useSetLogs() {
+  return useQuery({
+    queryKey: ["set-logs"],
+    queryFn: async () => must(await supabase.from("set_logs").select("*").order("created_at", { ascending: false })),
+  });
+}
+
+export function useExercises() {
+  return useQuery({
+    queryKey: ["exercises"],
+    queryFn: async () => must(await supabase.from("exercises").select("*").order("name")),
+  });
+}
+
+export function useChallenges() {
+  return useQuery({
+    queryKey: ["challenges"],
+    queryFn: async () => {
+      const list = must(await supabase.from("challenges").select("*").order("start_date", { ascending: false }));
+      const joined = must(await supabase.from("challenge_participants").select("challenge_id"));
+      return { list, joined: new Set(joined.map((j) => j.challenge_id)) };
+    },
+  });
+}
+
+export function useInvalidate() {
+  const qc = useQueryClient();
+  return (...keys: string[]) => Promise.all(keys.map((k) => qc.invalidateQueries({ queryKey: [k] })));
+}
+
+/** Start (or restart) a program: creates a personal schedule on the user's chosen weekdays. */
+export async function enrollInProgram(userId: string, programId: string, workoutDays: number[], startOn: string) {
+  await supabase.from("enrollments").update({ is_active: false }).eq("user_id", userId);
+  await supabase.from("enrollments").delete().eq("user_id", userId).eq("program_id", programId);
+  const enr = must(
+    await supabase
+      .from("enrollments")
+      .insert({ user_id: userId, program_id: programId, started_on: startOn, is_active: true })
+      .select()
+      .single(),
+  );
+  const sessions = must(await supabase.from("program_sessions").select("id, week, position").eq("program_id", programId));
+  sessions.sort(programOrder);
+  const rest = new Set(must(await supabase.from("rest_days").select("day")).map((r) => r.day));
+  const dates = planDates(sessions.length, fromISODate(startOn), workoutDays, rest);
+  if (sessions.length) {
+    must(
+      await supabase.from("scheduled_sessions").insert(
+        sessions.map((s, i) => ({
+          user_id: userId,
+          enrollment_id: enr.id,
+          session_id: s.id,
+          scheduled_date: dates[i]!,
+        })),
+      ),
+    );
+  }
+  return enr;
+}
