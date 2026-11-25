@@ -161,6 +161,7 @@ export type Database = {
         Row: {
           category: string
           created_at: string
+          created_by: string | null
           default_hold_seconds: number | null
           default_reps: number | null
           default_sets: number
@@ -176,6 +177,7 @@ export type Database = {
         Insert: {
           category: string
           created_at?: string
+          created_by?: string | null
           default_hold_seconds?: number | null
           default_reps?: number | null
           default_sets?: number
@@ -191,6 +193,7 @@ export type Database = {
         Update: {
           category?: string
           created_at?: string
+          created_by?: string | null
           default_hold_seconds?: number | null
           default_reps?: number | null
           default_sets?: number
@@ -203,7 +206,15 @@ export type Database = {
           name?: string
           safety_notes?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "exercises_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       invitations: {
         Row: {
@@ -313,31 +324,45 @@ export type Database = {
         Row: {
           created_at: string
           description: string
+          goals: string
           id: string
           is_published: boolean
           is_sample: boolean
           name: string
+          owner_id: string | null
           weeks: number
         }
         Insert: {
           created_at?: string
           description?: string
+          goals?: string
           id?: string
           is_published?: boolean
           is_sample?: boolean
           name: string
+          owner_id?: string | null
           weeks?: number
         }
         Update: {
           created_at?: string
           description?: string
+          goals?: string
           id?: string
           is_published?: boolean
           is_sample?: boolean
           name?: string
+          owner_id?: string | null
           weeks?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "programs_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       rest_days: {
         Row: {
@@ -366,7 +391,7 @@ export type Database = {
         Row: {
           enrollment_id: string
           id: string
-          scheduled_date: string
+          scheduled_date: string | null
           session_id: string
           status: string
           user_id: string
@@ -374,7 +399,7 @@ export type Database = {
         Insert: {
           enrollment_id: string
           id?: string
-          scheduled_date: string
+          scheduled_date?: string | null
           session_id: string
           status?: string
           user_id: string
@@ -382,7 +407,7 @@ export type Database = {
         Update: {
           enrollment_id?: string
           id?: string
-          scheduled_date?: string
+          scheduled_date?: string | null
           session_id?: string
           status?: string
           user_id?: string
@@ -543,6 +568,7 @@ export type Database = {
           completed_at: string
           duration_seconds: number
           id: string
+          program_id: string | null
           scheduled_session_id: string | null
           session_id: string | null
           session_name: string
@@ -556,6 +582,7 @@ export type Database = {
           completed_at?: string
           duration_seconds?: number
           id?: string
+          program_id?: string | null
           scheduled_session_id?: string | null
           session_id?: string | null
           session_name: string
@@ -569,6 +596,7 @@ export type Database = {
           completed_at?: string
           duration_seconds?: number
           id?: string
+          program_id?: string | null
           scheduled_session_id?: string | null
           session_id?: string | null
           session_name?: string
@@ -579,6 +607,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "workout_logs_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "workout_logs_scheduled_session_id_fkey"
             columns: ["scheduled_session_id"]
@@ -607,6 +642,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_edit_program: { Args: { _pid: string }; Returns: boolean }
+      can_read_program: { Args: { _pid: string }; Returns: boolean }
       can_register: { Args: { _email: string }; Returns: boolean }
       has_role: {
         Args: {

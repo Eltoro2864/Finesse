@@ -162,32 +162,46 @@ export function useInvalidate() {
   return (...keys: string[]) => Promise.all(keys.map((k) => qc.invalidateQueries({ queryKey: [k] })));
 }
 
-/** Start (or restart) a program: creates a personal schedule on the user's chosen weekdays. */
-export async function enrollInProgram(userId: string, programId: string, workoutDays: number[], startOn: string) {
+/**
+ * Activate a plan. Reuses the existing enrollment (keeping completed sessions) and
+ * schedules any sessions not yet on the calendar on the user's chosen weekdays.
+ */
+export async function activatePlan(opts: { userId: string; programId: string; workoutDays: number[]; startOn: string; unscheduled?: boolean }) {
+  const { userId, programId } = opts;
   await supabase.from("enrollments").update({ is_active: false }).eq("user_id", userId);
-  await supabase.from("enrollments").delete().eq("user_id", userId).eq("program_id", programId);
-  const enr = must(
-    await supabase
-      .from("enrollments")
-      .insert({ user_id: userId, program_id: programId, started_on: startOn, is_active: true })
-      .select()
-      .single(),
-  );
+  let enr = must(await supabase.from("enrollments").select("*").eq("user_id", userId).eq("program_id", programId).maybeSingle());
+  if (enr) {
+    must(await supabase.from("enrollments").update({ is_active: true }).eq("id", enr.id).select().single());
+  } else {
+    enr = must(await supabase.from("enrollments").insert({ user_id: userId, program_id: programId, started_on: opts.startOn, is_active: true }).select().single());
+  }
   const sessions = must(await supabase.from("program_sessions").select("id, week, position").eq("program_id", programId));
   sessions.sort(programOrder);
-  const rest = new Set(must(await supabase.from("rest_days").select("day")).map((r) => r.day));
-  const dates = planDates(sessions.length, fromISODate(startOn), workoutDays, rest);
-  if (sessions.length) {
-    must(
-      await supabase.from("scheduled_sessions").insert(
-        sessions.map((s, i) => ({
-          user_id: userId,
-          enrollment_id: enr.id,
-          session_id: s.id,
-          scheduled_date: dates[i]!,
-        })),
-      ),
-    );
+  const existing = must(await supabase.from("scheduled_sessions").select("session_id, scheduled_date").eq("enrollment_id", enr!.id));
+  const have = new Set(existing.map((e) => e.session_id));
+  const missing = sessions.filter((s) => !have.has(s.id));
+  if (missing.length) {
+    const rest = new Set(must(await supabase.from("rest_days").select("day")).map((r) => r.day));
+    const taken = existing.map((e) => e.scheduled_date).filter(Boolean).sort() as string[];
+    const last = taken.at(-1);
+    const from = last && last >= opts.startOn ? fromISODate(last) : fromISODate(opts.startOn);
+    if (last && last >= opts.startOn) from.setDate(from.getDate() + 1);
+    const dates = opts.unscheduled ? [] : planDates(missing.length, from, opts.workoutDays, rest);
+    must(await supabase.from("scheduled_sessions").insert(missing.map((s, i) => ({ user_id: userId, enrollment_id: enr!.id, session_id: s.id, scheduled_date: dates[i] ?? null }))));
   }
   return enr;
+}
+
+/** Copy a plan (with all weeks, workouts and exercises) into the user's own private plans. */
+export async function duplicatePlan(programId: string, userId: string) {
+  const p = must(await supabase.from("programs").select("*").eq("id", programId).single());
+  const np = must(await supabase.from("programs").insert({ name: `${p.name} (copy)`, description: p.description, goals: p.goals, weeks: p.weeks, owner_id: userId, is_published: false }).select().single());
+  const sessions = must(await supabase.from("program_sessions").select("*, session_exercises(*)").eq("program_id", programId));
+  for (const s of sessions) {
+    const ns = must(await supabase.from("program_sessions").insert({ program_id: np.id, week: s.week, position: s.position, name: s.name, description: s.description, est_minutes: s.est_minutes }).select().single());
+    if (s.session_exercises.length) {
+      must(await supabase.from("session_exercises").insert(s.session_exercises.map((e) => ({ session_id: ns.id, exercise_id: e.exercise_id, position: e.position, sets: e.sets, reps: e.reps, hold_seconds: e.hold_seconds, rest_seconds: e.rest_seconds, notes: e.notes }))));
+    }
+  }
+  return np;
 }
