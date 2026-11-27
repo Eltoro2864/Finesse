@@ -3,7 +3,8 @@ import { ArrowRight, Award, Clock, Coffee, LibraryBig, Play } from "lucide-react
 import { useMe } from "@/lib/data";
 import { usePlanState } from "@/lib/plan-state";
 import { computeAchievements, weekStreak } from "@/lib/achievements";
-import { fromISODate } from "@/lib/dates";
+import { addDays, fromISODate, startOfWeek, toISODate, todayISO } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, Empty, Loading, ProgressBar, Stat } from "@/components/finesse/ui";
 
@@ -70,6 +71,8 @@ function HomePage() {
         </div>
       )}
 
+      {s.program && <WeekStrip items={s.thisWeek} />}
+
       {s.program && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Stat label="Current plan" value={<span className="text-base">{s.program.name}</span>} sub={`Week ${s.currentWeek} of ${s.program.weeks}`} />
@@ -108,6 +111,29 @@ function HomePage() {
           </Link>
         </div>
       </div>
+    </div>
+  );
+}
+
+function WeekStrip({ items }: { items: { scheduled_date: string | null; status: string }[] }) {
+  const start = startOfWeek(new Date());
+  const today = todayISO();
+  return (
+    <div className="card-surface grid grid-cols-7 gap-1 p-3 animate-rise" aria-label="This week">
+      {Array.from({ length: 7 }, (_, i) => {
+        const d = addDays(start, i);
+        const iso = toISODate(d);
+        const day = items.filter((t) => t.scheduled_date === iso);
+        const done = day.some((t) => t.status === "completed");
+        const planned = day.length > 0;
+        return (
+          <div key={iso} className={cn("flex flex-col items-center gap-1.5 rounded-xl py-2", iso === today && "bg-muted")}>
+            <span className="text-[10.5px] font-semibold uppercase text-muted-foreground">{d.toLocaleDateString(undefined, { weekday: "narrow" })}</span>
+            <span className="text-sm font-semibold tabular">{d.getDate()}</span>
+            <span className={cn("size-1.5 rounded-full", done ? "bg-success" : planned ? "bg-accent" : "bg-border")} />
+          </div>
+        );
+      })}
     </div>
   );
 }
