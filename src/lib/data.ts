@@ -23,6 +23,12 @@ function must<T>(r: { data: T; error: { message: string } | null }): T {
   return r.data;
 }
 
+/** Like must(), for list queries: never null. */
+function rows<T>(r: { data: T[] | null; error: { message: string } | null }): T[] {
+  if (r.error) throw new Error(r.error.message);
+  return r.data ?? [];
+}
+
 export const CATEGORY_LABELS: Record<string, string> = {
   arms: "Arms",
   core: "Core",
@@ -38,7 +44,7 @@ export function useMe() {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return null;
       const profile = must(await supabase.from("profiles").select("*").eq("id", u.user.id).maybeSingle());
-      const roles = must(await supabase.from("user_roles").select("role").eq("user_id", u.user.id));
+      const roles = rows(await supabase.from("user_roles").select("role").eq("user_id", u.user.id));
       return { user: u.user, profile: profile as Profile | null, isOwner: roles.some((r) => r.role === "owner") };
     },
   });
@@ -120,7 +126,7 @@ export function useSchedule(enrollmentId: string | undefined) {
 export function useRestDays() {
   return useQuery({
     queryKey: ["rest-days"],
-    queryFn: async () => must(await supabase.from("rest_days").select("day")).map((r) => r.day),
+    queryFn: async () => rows(await supabase.from("rest_days").select("day")).map((r) => r.day),
   });
 }
 
@@ -151,7 +157,7 @@ export function useChallenges() {
     queryKey: ["challenges"],
     queryFn: async () => {
       const list = must(await supabase.from("challenges").select("*").order("start_date", { ascending: false }));
-      const joined = must(await supabase.from("challenge_participants").select("challenge_id"));
+      const joined = rows(await supabase.from("challenge_participants").select("challenge_id"));
       return { list, joined: new Set(joined.map((j) => j.challenge_id)) };
     },
   });
@@ -175,13 +181,13 @@ export async function activatePlan(opts: { userId: string; programId: string; wo
   } else {
     enr = must(await supabase.from("enrollments").insert({ user_id: userId, program_id: programId, started_on: opts.startOn, is_active: true }).select().single());
   }
-  const sessions = must(await supabase.from("program_sessions").select("id, week, position").eq("program_id", programId));
+  const sessions = rows(await supabase.from("program_sessions").select("id, week, position").eq("program_id", programId));
   sessions.sort(programOrder);
-  const existing = must(await supabase.from("scheduled_sessions").select("session_id, scheduled_date").eq("enrollment_id", enr!.id));
+  const existing = rows(await supabase.from("scheduled_sessions").select("session_id, scheduled_date").eq("enrollment_id", enr!.id));
   const have = new Set(existing.map((e) => e.session_id));
   const missing = sessions.filter((s) => !have.has(s.id));
   if (missing.length) {
-    const rest = new Set(must(await supabase.from("rest_days").select("day")).map((r) => r.day));
+    const rest = new Set(rows(await supabase.from("rest_days").select("day")).map((r) => r.day));
     const taken = existing.map((e) => e.scheduled_date).filter(Boolean).sort() as string[];
     const last = taken.at(-1);
     const from = last && last >= opts.startOn ? fromISODate(last) : fromISODate(opts.startOn);
@@ -196,7 +202,7 @@ export async function activatePlan(opts: { userId: string; programId: string; wo
 export async function duplicatePlan(programId: string, userId: string) {
   const p = must(await supabase.from("programs").select("*").eq("id", programId).single())!;
   const np = must(await supabase.from("programs").insert({ name: `${p.name} (copy)`, description: p.description, goals: p.goals, weeks: p.weeks, owner_id: userId, is_published: false }).select().single())!;
-  const sessions = must(await supabase.from("program_sessions").select("*, session_exercises(*)").eq("program_id", programId));
+  const sessions = rows(await supabase.from("program_sessions").select("*, session_exercises(*)").eq("program_id", programId));
   for (const s of sessions) {
     const ns = must(await supabase.from("program_sessions").insert({ program_id: np.id, week: s.week, position: s.position, name: s.name, description: s.description, est_minutes: s.est_minutes }).select().single())!;
     if (s.session_exercises.length) {

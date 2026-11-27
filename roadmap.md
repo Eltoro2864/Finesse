@@ -1,5 +1,6 @@
 # FINESSE roadmap
 - [x] Foundation: Cloud, accounts, owner setup, invitations, permissions, sample content
+- [ ] Transformation doc (uploaded): Stage 1 inspection done, build errors fixed; next Stage 2 brand/home
 - [ ] Design system, navigation, app shell, welcome/sign-in/registration
 - [ ] Home, workouts, workout player, timer, calendar
 - [ ] Workout Plan Builder (core): plans w/ goals, weeks, workouts, library+custom exercises, unscheduled workouts, reorder/duplicate/delete, activate, per-plan progress; owner can publish, users keep personal plans
