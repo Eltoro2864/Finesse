@@ -8,6 +8,9 @@ import { removeMember } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, Loading, PageHeader, Pill } from "@/components/finesse/ui";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { OwnerContent, OwnerSettings } from "@/components/finesse/OwnerContent";
+import { useMe } from "@/lib/data";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async () => {
@@ -23,6 +26,8 @@ function Admin() {
   const invites = useQuery({ queryKey: ["admin-invites"], queryFn: async () => (await supabase.from("invitations").select("*").order("created_at", { ascending: false })).data ?? [] });
   const remove = useServerFn(removeMember);
   const [email, setEmail] = useState("");
+  const [search, setSearch] = useState("");
+  const me = useMe();
   const refresh = () => { users.refetch(); invites.refetch(); };
   if (users.isLoading) return <Loading />;
 
@@ -43,28 +48,32 @@ function Admin() {
 
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Owner only" title="Owner dashboard">Plans and exercises are managed in Plans and Library.</PageHeader>
+      <PageHeader eyebrow="Owner only" title="Owner dashboard" />
+      <Tabs defaultValue="members"><TabsList className="mb-5 w-full"><TabsTrigger value="members" className="flex-1">Members</TabsTrigger><TabsTrigger value="content" className="flex-1">Content</TabsTrigger><TabsTrigger value="settings" className="flex-1">Settings</TabsTrigger></TabsList>
+      <TabsContent value="members" className="space-y-5">
       <Card>
         <h3 className="font-semibold">Invite someone</h3>
         <form onSubmit={invite} className="mt-3 flex gap-2"><Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" /><Button type="submit">Invite</Button></form>
         <ul className="mt-4 divide-y">{(invites.data ?? []).map((i) => (
-          <li key={i.id} className="flex items-center justify-between py-2.5 text-sm"><span>{i.email}</span><span className="flex items-center gap-2"><Pill tone={i.status === "accepted" ? "success" : "muted"}>{i.status}</Pill>{i.status === "pending" && <Button size="sm" variant="ghost" onClick={async () => { await supabase.from("invitations").update({ status: "revoked" }).eq("id", i.id); refresh(); }}>Revoke</Button>}</span></li>
+          <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"><span className="break-all">{i.email}</span><span className="flex items-center gap-2"><Pill tone={i.status === "accepted" ? "success" : "muted"}>{i.status}</Pill>{i.status === "pending" && <Button size="sm" variant="ghost" onClick={async () => { const result = await supabase.from("invitations").update({ status: "revoked" }).eq("id", i.id); if (result.error) return toast.error(result.error.message); refresh(); }}>Revoke</Button>}</span></li>
         ))}</ul>
       </Card>
       <Card>
         <h3 className="font-semibold">Members</h3>
-        <ul className="mt-3 divide-y">{(users.data ?? []).map((u) => (
+        <Input aria-label="Search members" placeholder="Search members" className="mt-3" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <ul className="mt-3 divide-y">{(users.data ?? []).filter((u) => `${u.display_name ?? ""} ${u.email}`.toLowerCase().includes(search.toLowerCase())).map((u) => (
           <li key={u.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-            <span><span className="block text-sm font-medium">{u.display_name}</span><span className="text-xs text-muted-foreground">{u.email}</span></span>
+            <span className="min-w-0 break-all"><span className="block text-sm font-medium">{u.display_name}</span><span className="text-xs text-muted-foreground">{u.email}</span></span>
             <span className="flex items-center gap-2">
               <Pill tone={u.status === "active" ? "success" : "muted"}>{u.status}</Pill>
-              {u.status !== "active" && <Button size="sm" onClick={() => setStatus(u.id, "active")}>Approve</Button>}
+              {u.id !== me.data?.user.id && <>{u.status !== "active" && <Button size="sm" onClick={() => setStatus(u.id, "active")}>Approve</Button>}
               {u.status === "active" && <Button size="sm" variant="ghost" onClick={() => setStatus(u.id, "deactivated")}>Deactivate</Button>}
-              <Button size="sm" variant="ghost" className="text-destructive" onClick={async () => { if (!confirm(`Remove ${u.email} permanently?`)) return; try { await remove({ data: { userId: u.id } }); toast.success("Removed"); refresh(); } catch (e) { toast.error(e instanceof Error ? e.message : "Failed"); } }}>Remove</Button>
+              <Button size="sm" variant="ghost" className="text-destructive" onClick={async () => { if (!confirm(`Remove ${u.email} permanently?`)) return; try { await remove({ data: { userId: u.id } }); toast.success("Removed"); refresh(); } catch (e) { toast.error(e instanceof Error ? e.message : "Failed"); } }}>Remove</Button></>}
             </span>
           </li>
         ))}</ul>
       </Card>
+      </TabsContent><TabsContent value="content"><OwnerContent /></TabsContent><TabsContent value="settings"><OwnerSettings /></TabsContent></Tabs>
     </div>
   );
 }

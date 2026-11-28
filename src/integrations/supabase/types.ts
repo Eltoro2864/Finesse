@@ -645,6 +645,36 @@ export type Database = {
       can_edit_program: { Args: { _pid: string }; Returns: boolean }
       can_read_program: { Args: { _pid: string }; Returns: boolean }
       can_register: { Args: { _email: string }; Returns: boolean }
+      finish_workout: {
+        Args: {
+          _duration_seconds: number
+          _id: string
+          _scheduled_id: string
+          _session_id: string
+          _sets: Json
+          _started_at: string
+        }
+        Returns: {
+          completed_at: string
+          duration_seconds: number
+          id: string
+          program_id: string | null
+          scheduled_session_id: string | null
+          session_id: string | null
+          session_name: string
+          sets_completed: number
+          sets_total: number
+          skipped_exercises: number
+          started_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "workout_logs"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

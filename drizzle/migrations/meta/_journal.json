@@ -15,6 +15,13 @@
       "when": 1795644310304,
       "tag": "0001_plan_builder",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795889834813,
+      "tag": "0002_atomic_workout_completion",
+      "breakpoints": true
     }
   ]
 }
