@@ -32,3 +32,4 @@ use the editor.
 - Theme: light/dark via `.dark` class on <html>, set pre-hydration from localStorage key `finesse-theme` (falls back to system) — avoids a flash on load.
 - Workout completion uses an authenticated server function calling one security-invoker database transaction with a draft UUID for retry idempotency; partial saves must not create progress.
 - Validate workout drafts in the browser-safe workout-state module and scope device storage to account and session; hydrate timers after mount to avoid stale state and hydration mismatches.
+- XP/levels/streaks are computed client-side from workout_logs and rest_days (src/lib/xp.ts), no stored XP — why: can't drift from real history and needs no migration.

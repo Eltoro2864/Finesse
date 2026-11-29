@@ -1,3 +1,4 @@
+import { LevelCard } from "@/components/finesse/LevelCard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Award, Clock, Coffee, LibraryBig, Play } from "lucide-react";
 import { useMe } from "@/lib/data";
@@ -72,6 +73,7 @@ function HomePage() {
       )}
 
       {s.program && <WeekStrip items={s.thisWeek} />}
+      <LevelCard logs={s.logs} />
 
       {s.program && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

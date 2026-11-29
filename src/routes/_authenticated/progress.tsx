@@ -1,3 +1,4 @@
+import { LevelCard } from "@/components/finesse/LevelCard";
 import { createFileRoute } from "@tanstack/react-router";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
 import { Award, Lock } from "lucide-react";
@@ -41,6 +42,7 @@ function ProgressPage() {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Private to you" title="Progress" />
+      <LevelCard logs={logs} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Workouts" value={logs.length} sub="completed" />
         <Stat label="Week streak" value={weekStreak(logs)} sub="consecutive weeks" />
