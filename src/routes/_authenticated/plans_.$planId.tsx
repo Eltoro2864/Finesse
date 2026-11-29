@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ArrowDown, ArrowLeft, ArrowUp, ChevronDown, Copy, Globe, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useInvalidate, useMe, useProgramSessions, type SessionWithExercises } from "@/lib/data";
+import { addToActiveSchedule, useInvalidate, useMe, useProgramSessions, type SessionWithExercises } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,7 +36,13 @@ function Builder() {
   const isOwner = !!me.data?.isOwner;
   const editable = p.owner_id === me.data?.user.id || (p.owner_id === null && isOwner);
   const all = sessions.data ?? [];
-  const refresh = () => invalidate("program-sessions", "plan", "programs", "session");
+  const refresh = () => invalidate("program-sessions", "plan", "programs", "session", "schedule");
+  async function syncNew(sessionId: string) {
+    const uid = me.data?.user.id;
+    if (!uid) return;
+    try { if (await addToActiveSchedule(uid, planId, sessionId)) toast.success("Added to your Unscheduled list on the Calendar"); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Could not add to your calendar"); }
+  }
 
   async function updatePlan(patch: any) {
     const { error } = await supabase.from("programs").update(patch).eq("id", planId);
@@ -48,6 +54,7 @@ function Builder() {
     const { data, error } = await supabase.from("program_sessions").insert({ program_id: planId, week, position: pos, name: `Workout ${pos}` }).select().single();
     if (error) return toast.error(error.message);
     setOpenId(data.id);
+    await syncNew(data.id);
     refresh();
   }
   async function swap(a: { id: string; position: number }, b: { id: string; position: number }, table: "program_sessions" | "session_exercises") {
@@ -60,6 +67,7 @@ function Builder() {
     if (error) return toast.error(error.message);
     if (s.session_exercises.length) await supabase.from("session_exercises").insert(s.session_exercises.map((e) => ({ session_id: data.id, exercise_id: e.exercise_id, position: e.position, sets: e.sets, reps: e.reps, hold_seconds: e.hold_seconds, rest_seconds: e.rest_seconds, notes: e.notes })));
     toast.success("Workout duplicated");
+    await syncNew(data.id);
     refresh();
   }
   async function delWorkout(id: string) {
@@ -194,7 +202,7 @@ function Builder() {
           {p.weeks > 1 && <Button variant="ghost" onClick={removeWeek}>Remove last week</Button>}
         </div>
       )}
-      <p className="mt-6 text-xs text-muted-foreground"><Pill>Tip</Pill> Changes save automatically. If this plan is active, re-activate it from Plans to add new workouts to your calendar.</p>
+      <p className="mt-6 text-xs text-muted-foreground"><Pill>Tip</Pill> Changes save automatically. If you are following this plan, new workouts land in Unscheduled on your Calendar.</p>
 
       <ExercisePicker open={!!pickerFor} onOpenChange={(o) => !o && setPickerFor(null)} onPick={async (e) => {
         const sid = pickerFor!;

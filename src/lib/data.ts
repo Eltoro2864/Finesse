@@ -211,3 +211,11 @@ export async function duplicatePlan(programId: string, userId: string) {
   }
   return np;
 }
+
+/** When the user is following this plan, put a newly added workout in their Unscheduled list. */
+export async function addToActiveSchedule(userId: string, programId: string, sessionId: string) {
+  const enr = must(await supabase.from("enrollments").select("id").eq("user_id", userId).eq("program_id", programId).eq("is_active", true).maybeSingle());
+  if (!enr) return false;
+  must(await supabase.from("scheduled_sessions").insert({ user_id: userId, enrollment_id: enr.id, session_id: sessionId, scheduled_date: null }));
+  return true;
+}
