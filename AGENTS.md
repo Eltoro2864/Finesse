@@ -33,3 +33,5 @@ use the editor.
 - Workout completion uses an authenticated server function calling one security-invoker database transaction with a draft UUID for retry idempotency; partial saves must not create progress.
 - Validate workout drafts in the browser-safe workout-state module and scope device storage to account and session; hydrate timers after mount to avoid stale state and hydration mismatches.
 - XP/levels/streaks are computed client-side from workout_logs and rest_days (src/lib/xp.ts), no stored XP — why: can't drift from real history and needs no migration.
+- Save training preferences and profile training days through one security-invoker transaction; keep preferences account-scoped to prevent cross-account personalization.
+- FINESSE Bot uses a browser-safe guidance engine until external inference spending is explicitly approved; label built-in guidance honestly and never simulate model answers.

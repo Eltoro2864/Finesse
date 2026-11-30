@@ -88,7 +88,7 @@ export function OwnerSettings() {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     setSaving(true);
-    const result = await supabase.from("app_settings").update({ welcome_message: String(fields.get("welcome_message") ?? ""), allow_access_requests: fields.get("allow_access_requests") === "on", updated_at: new Date().toISOString() }).eq("id", 1);
+    const result = await supabase.from("app_settings").update({ welcome_message: String(fields.get("welcome_message") ?? ""), updated_at: new Date().toISOString() }).eq("id", 1);
     setSaving(false);
     if (result.error) return toast.error(result.error.message);
     await settings.refetch(); toast.success("App settings saved");
@@ -96,7 +96,7 @@ export function OwnerSettings() {
   return <form onSubmit={save} className="max-w-xl space-y-6">
     <h2 className="text-lg font-semibold">App settings</h2>
     <label className="block space-y-2"><Label>Welcome message</Label><Textarea name="welcome_message" defaultValue={current.welcome_message} /></label>
-    <label className="flex items-center justify-between gap-4"><Label>Allow access requests</Label><Switch name="allow_access_requests" defaultChecked={current.allow_access_requests} /></label>
+    <p className="text-sm text-muted-foreground">New members join without approval. You can still deactivate accounts in Members.</p>
     <Button disabled={saving} type="submit"><Save />{saving ? "Saving…" : "Save settings"}</Button>
   </form>;
 }

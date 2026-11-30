@@ -545,6 +545,41 @@ export type Database = {
           },
         ]
       }
+      training_preferences: {
+        Row: {
+          completed_at: string
+          equipment: string[]
+          experience: string
+          goal: string
+          user_id: string
+          workout_days: number[]
+        }
+        Insert: {
+          completed_at?: string
+          equipment: string[]
+          experience: string
+          goal: string
+          user_id: string
+          workout_days: number[]
+        }
+        Update: {
+          completed_at?: string
+          equipment?: string[]
+          experience?: string
+          goal?: string
+          user_id?: string
+          workout_days?: number[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -684,6 +719,15 @@ export type Database = {
       }
       is_active: { Args: { _user_id: string }; Returns: boolean }
       is_owner: { Args: never; Returns: boolean }
+      save_training_preferences: {
+        Args: {
+          _days: number[]
+          _equipment: string[]
+          _experience: string
+          _goal: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       account_status: "pending" | "active" | "deactivated"

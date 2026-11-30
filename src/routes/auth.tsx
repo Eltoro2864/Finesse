@@ -18,9 +18,11 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — FINESSE" },
-      { name: "description", content: "Sign in to FINESSE or accept your invitation." },
+      { name: "description", content: "Sign in to FINESSE or create your private training account." },
       { property: "og:title", content: "Sign in — FINESSE" },
-      { property: "og:description", content: "Sign in to FINESSE or accept your invitation." },
+      { property: "og:description", content: "Sign in to FINESSE or create your private training account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,
@@ -57,12 +59,10 @@ function AuthPage() {
         if (error) throw error;
         navigate({ to: "/home", replace: true });
       } else if (mode === "signup") {
-        const { data: ok } = await supabase.rpc("can_register", { _email: email });
-        if (!ok) throw new Error("FINESSE is invite-only. Ask the owner to invite this email address.");
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin + "/home", data: { display_name: name } },
+          options: { emailRedirectTo: window.location.origin, data: { display_name: name } },
         });
         if (error) throw error;
         setSent("Check your inbox to confirm your email, then sign in.");
@@ -85,7 +85,7 @@ function AuthPage() {
     navigate({ to: "/home", replace: true });
   }
 
-  const title = mode === "signup" ? "Accept your invitation" : mode === "forgot" ? "Reset password" : "Welcome back";
+  const title = mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset password" : "Welcome back";
 
   return (
     <div className="grid min-h-screen md:grid-cols-2">
@@ -93,7 +93,7 @@ function AuthPage() {
         <Link to="/"><Wordmark inverted /></Link>
         <div>
           <p className="font-display text-3xl font-semibold leading-tight">Consistency is the quiet<br />form of strength.</p>
-          <p className="mt-3 text-sm text-ink-muted">Private by default. Invite-only by design.</p>
+          <p className="mt-3 text-sm text-ink-muted">Private by default. Open to your next chapter.</p>
         </div>
         <p className="text-xs text-ink-muted">© FINESSE</p>
       </aside>
@@ -102,7 +102,7 @@ function AuthPage() {
           <Link to="/" className="md:hidden"><Wordmark /></Link>
           <h1 className="mt-10 text-2xl font-semibold md:mt-0">{title}</h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            {mode === "signup" ? "Use the email address your invitation was sent to." : mode === "forgot" ? "We'll email you a secure link." : "Sign in to continue your training."}
+            {mode === "signup" ? "Confirm your email and start training. No owner approval needed." : mode === "forgot" ? "We'll email you a secure link." : "Sign in to continue your training."}
           </p>
           {sent ? (
             <div className="card-surface mt-8 p-5 text-sm">{sent}</div>
@@ -137,7 +137,7 @@ function AuthPage() {
           )}
           <p className="mt-8 text-center text-sm text-muted-foreground">
             {mode === "signin" ? (
-              <>Invited? <Link to="/auth" search={{ mode: "signup" }} className="font-semibold text-foreground">Create your account</Link></>
+              <>New here? <Link to="/auth" search={{ mode: "signup" }} className="font-semibold text-foreground">Create your account</Link></>
             ) : (
               <>Have an account? <Link to="/auth" search={{ mode: undefined }} className="font-semibold text-foreground">Sign in</Link></>
             )}

@@ -9,9 +9,11 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "FINESSE — Train with intention" },
-      { name: "description", content: "Private, invite-only fitness: build plans, follow guided workouts, schedule flexibly and track progress." },
+      { name: "description", content: "Private fitness: build plans, follow guided workouts, schedule flexibly and track progress." },
       { property: "og:title", content: "FINESSE — Train with intention" },
       { property: "og:description", content: "Build plans, follow guided workouts, schedule flexibly and track progress." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Welcome,
@@ -41,7 +43,7 @@ function Welcome() {
           </Button>
         </header>
         <main className="flex flex-1 flex-col justify-center py-16">
-          <p className="eyebrow mb-5 text-ink-muted">Invite-only training platform</p>
+          <p className="eyebrow mb-5 text-ink-muted">Your private training space</p>
           <h1 className="max-w-3xl text-4xl font-semibold leading-[1.05] md:text-6xl">
             Train with intention.<br />
             <span className="text-ink-muted">Progress with </span>
@@ -52,7 +54,7 @@ function Welcome() {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Button variant="accent" size="lg" asChild>
-              <Link to="/auth" search={{ mode: "signup" }}>Accept invitation <ArrowRight /></Link>
+              <Link to="/auth" search={{ mode: "signup" }}>Create account <ArrowRight /></Link>
             </Button>
             <Button variant="ink-ghost" size="lg" asChild>
               <Link to="/auth">I have an account</Link>

@@ -1,4 +1,5 @@
 # FINESSE roadmap
+- [ ] Current consolidated package: automatic member activation, four-question onboarding, personalized FINESSE Bot (external AI awaits cost choice)
 - [x] Consolidated core pass (build fixed, builder syncs new workouts to active calendar, signed-in screens verified)
 - [x] Foundation: Cloud, accounts, owner setup, invitations, permissions, sample content
 - [ ] Transformation doc (uploaded): Stage 1 inspection done, build errors fixed; Stage 2 done (dark mode, app icon, week strip); next Stage 3 workout system

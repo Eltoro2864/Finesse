@@ -1,12 +1,13 @@
 import { createFileRoute, Link, Outlet, redirect, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, Dumbbell, Home, LibraryBig, LineChart, LogOut, Shield, Trophy, UserRound, Layers } from "lucide-react";
+import { Bot, CalendarDays, Dumbbell, Home, LibraryBig, LineChart, LogOut, Shield, Trophy, UserRound, Layers } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/data";
 import { Wordmark, LogoMark } from "@/components/finesse/Logo";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/finesse/ThemeToggle";
 import { ReminderWatcher } from "@/components/finesse/ReminderWatcher";
+import { TrainingWelcome } from "@/components/finesse/TrainingWelcome";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -26,6 +27,7 @@ const NAV = [
   { to: "/progress", label: "Progress", icon: LineChart },
   { to: "/library", label: "Library", icon: LibraryBig },
   { to: "/challenges", label: "Challenges", icon: Trophy },
+  { to: "/coach", label: "FINESSE Bot", icon: Bot },
 ] as const;
 const MOBILE = ["/home", "/workouts", "/plans", "/calendar", "/progress"];
 
@@ -53,11 +55,11 @@ function Shell() {
       <div className="flex min-h-screen items-center justify-center px-6">
         <div className="max-w-sm text-center">
           <LogoMark className="mx-auto size-12" />
-          <h1 className="mt-6 text-2xl font-semibold">{status === "deactivated" ? "Account deactivated" : "Awaiting approval"}</h1>
+          <h1 className="mt-6 text-2xl font-semibold">{status === "deactivated" ? "Account deactivated" : "Account unavailable"}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {status === "deactivated"
               ? "Your access to FINESSE has been paused by the owner."
-              : "Your access request has been sent. You'll get in as soon as the owner approves it."}
+              : "Your account couldn't be loaded. Please sign out and try again."}
           </p>
           <Button variant="outline" className="mt-6" onClick={signOut}>Sign out</Button>
         </div>
@@ -71,6 +73,7 @@ function Shell() {
   return (
     <div className="min-h-screen md:pl-64">
       <ReminderWatcher />
+      {me.data?.user.id && <TrainingWelcome key={me.data.user.id} userId={me.data.user.id} />}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-sidebar p-5 text-sidebar-foreground md:flex">
         <Link to="/home" className="px-2 py-1"><Wordmark inverted /></Link>
         <nav className="mt-10 flex flex-1 flex-col gap-1">
@@ -99,6 +102,7 @@ function Shell() {
         <Link to="/home"><Wordmark /></Link>
         <div className="flex items-center gap-1">
           <Link to="/library" aria-label="Library" className="flex size-10 items-center justify-center rounded-full hover:bg-muted"><LibraryBig className="size-5" /></Link>
+          <Link to="/coach" aria-label="FINESSE Bot" className="flex size-10 items-center justify-center rounded-full hover:bg-muted"><Bot className="size-5" /></Link>
           <Link to="/challenges" aria-label="Challenges" className="flex size-10 items-center justify-center rounded-full hover:bg-muted"><Trophy className="size-5" /></Link>
           <ThemeToggle />
           <Link to="/profile" aria-label="Profile" className="flex size-10 items-center justify-center rounded-full hover:bg-muted"><UserRound className="size-5" /></Link>

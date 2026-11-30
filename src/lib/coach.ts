@@ -1,0 +1,20 @@
+import type { TrainingPreferences } from "./training-preferences";
+
+type CoachExercise = { name: string; instructions: string[]; form_tips: string[]; easier_variation: string | null; safety_notes: string | null; equipment: string };
+export function coachReply(question: string, preferences: TrainingPreferences | null, exercises: CoachExercise[], workouts: number): string {
+  const q = question.toLowerCase();
+  if (/pain|injur|dizz|chest|faint/.test(q)) return "Stop the movement if it hurts. Don't train through pain. Ask a qualified healthcare professional about persistent pain or injury; seek urgent medical help for chest pain, fainting or severe symptoms. I can't diagnose injuries.";
+  const exercise = exercises.find(e => q.includes(e.name.toLowerCase()));
+  if (exercise) return [exercise.name, ...exercise.instructions, ...exercise.form_tips, exercise.easier_variation ? `Easier option: ${exercise.easier_variation}` : "", exercise.safety_notes ?? "Keep the movement controlled and stop if it hurts."].filter(Boolean).join("\n\n");
+  if (/form|technique|explain|modif/.test(q)) return "Name an exercise from your library and I'll share its recorded technique, easier variation and safety notes. I can't assess your form without seeing you move; a qualified trainer can check it in person.";
+  if (/warm|cool/.test(q)) return "Warm up with 5–10 minutes of comfortable movement, then easy practice sets of your first exercise. After training, ease down with gentle walking and comfortable mobility. Avoid forcing stretches or pushing through pain.";
+  if (/rest|recover|sore/.test(q)) return "Recovery is part of training. Take an easy day when you need it, prioritize sleep and return when movement feels comfortable. Mark planned rest days on your Calendar; they protect your consistency streak without requiring a workout.";
+  if (/progress|consisten|streak/.test(q)) return `You have ${workouts} completed workout${workouts === 1 ? "" : "s"} in your history. Focus on controlled technique and a routine you can repeat, not comparison with others. Review Progress for your actual sets and history; increase difficulty only when your current work feels manageable.`;
+  if (/schedule|days|week/.test(q)) return preferences ? `Your preferred training days are ${preferences.workout_days.map(d => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d]).join(", ")}. Keep recovery space between demanding sessions. Your Calendar lets you choose dates; I haven't moved or scheduled any workouts.` : "Choose training days in Training preferences first. Start with a manageable routine, leave recovery between demanding sessions and adjust dates on your Calendar.";
+  if (/plan|workout|routine|strength|muscle|endurance|mobility/.test(q)) {
+    if (!preferences) return "Complete Training preferences so I can use your goal, experience and equipment. A balanced session can include a squat, hinge, push, pull and core movement, adapted to your ability.";
+    const available = exercises.filter(e => e.equipment === "None" || preferences.equipment.includes("Full gym") || preferences.equipment.some(item => e.equipment.toLowerCase().includes(item.toLowerCase().replace(/s$/, "")))).slice(0, 4);
+    return `For your ${preferences.goal.toLowerCase()} goal and ${preferences.experience.toLowerCase()} experience, start with a manageable session using your ${preferences.equipment.join(", ").toLowerCase()}. ${available.length ? `Library options: ${available.map(e => e.name).join(", ")}.` : "Choose exercises in the Library that match your equipment."} ${preferences.experience === "Beginner" ? "Begin with 1–2 comfortable sets per movement and practice technique before increasing difficulty." : "Use your existing plan as a baseline and adjust one variable at a time."} Save your chosen movements in Plans; this guidance hasn't created or changed a plan.`;
+  }
+  return "I can help with exercise technique from your Library, warm-ups, recovery, training days and your recorded progress. Try asking about a named exercise, a workout suggestion or your schedule. My built-in guidance isn't a medical assessment.";
+}
