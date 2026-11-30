@@ -1,5 +1,5 @@
 # FINESSE roadmap
-- [ ] Current consolidated package: automatic member activation, four-question onboarding, personalized FINESSE Bot (external AI awaits cost choice)
+- [x] Current consolidated package: automatic member activation, four-question onboarding, personalized no-cost FINESSE Bot; new-member save/readback and mobile/desktop checks passed
 - [x] Consolidated core pass (build fixed, builder syncs new workouts to active calendar, signed-in screens verified)
 - [x] Foundation: Cloud, accounts, owner setup, invitations, permissions, sample content
 - [ ] Transformation doc (uploaded): Stage 1 inspection done, build errors fixed; Stage 2 done (dark mode, app icon, week strip); next Stage 3 workout system
@@ -7,7 +7,7 @@
 - [ ] Home, workouts, workout player, timer, calendar
 - [ ] Workout Plan Builder (core): plans w/ goals, weeks, workouts, library+custom exercises, unscheduled workouts, reorder/duplicate/delete, activate, per-plan progress; owner can publish, users keep personal plans
 - [x] XP, levels, ranks, rest-protected day streak (Home + Progress)
-- [ ] Stage 4 rest: gamification toggle, friends; Stage 5: FINESSE Bot, onboarding
+- [ ] Stage 4 rest: gamification toggle, friends
 - [ ] Progress, library, challenges, achievements, notifications
 - [ ] Profile/settings, owner admin (users, invitations, challenges, settings)
 - [ ] PWA install, testing & polish
