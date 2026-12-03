@@ -23,3 +23,21 @@ describe("xp", () => {
     expect(dayStreak([at("2026-11-28")], [], now)).toBe(1);
   });
 });
+
+import { computeAchievements } from "@/lib/achievements";
+describe("new milestone badges", () => {
+  const base = { logs: [], programDone: 0, programTotal: 0, challengesCompleted: 0 };
+  const earned = (x: object) => new Set(computeAchievements({ ...base, ...x }).filter((a) => a.earned).map((a) => a.id));
+  it("7-day streak earns Consistency Champ and 3-day badge", () => {
+    const e = earned({ dayStreak: 7 });
+    expect(e.has("day7") && e.has("day3")).toBe(true);
+  });
+  it("100 sets earns Century Club, 99 does not", () => {
+    expect(earned({ setsLogged: 100 }).has("century")).toBe(true);
+    expect(earned({ setsLogged: 99 }).has("century")).toBe(false);
+  });
+  it("5 planned rest days earns Rest Master", () => {
+    expect(earned({ restDays: 5 }).has("rest")).toBe(true);
+    expect(earned({ restDays: 4 }).has("rest")).toBe(false);
+  });
+});

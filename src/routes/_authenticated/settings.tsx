@@ -84,6 +84,12 @@ function SettingsPage() {
         <p className="mt-3 text-xs text-muted-foreground">Reminders appear while FINESSE is open in a tab or installed app.</p>
       </Card>
       <Card>
+        <label className="flex items-center justify-between gap-4">
+          <span className="min-w-0"><span className="block font-semibold">Quiet Mode</span><span className="mt-1 block text-sm text-muted-foreground">Hide levels, XP, streak and badges for a simple, distraction-free log.</span></span>
+          <Switch aria-label="Quiet Mode" checked={!!p.quiet_mode} onCheckedChange={(v) => save({ quiet_mode: v })} />
+        </label>
+      </Card>
+      <Card>
         <h3 className="font-semibold">Change password</h3>
         <form onSubmit={changePassword} className="mt-4 grid gap-3 md:grid-cols-3">
           <Input type="password" placeholder="Current password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} required />

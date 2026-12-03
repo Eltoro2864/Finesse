@@ -31,6 +31,9 @@ export function computeAchievements(input: {
   programDone: number;
   programTotal: number;
   challengesCompleted: number;
+  dayStreak?: number;
+  setsLogged?: number;
+  restDays?: number;
 }): Achievement[] {
   const n = input.logs.length;
   const streak = weekStreak(input.logs);
@@ -44,6 +47,10 @@ export function computeAchievements(input: {
     { id: "streak3", title: "Three-Week Rhythm", description: "Train at least once a week for 3 weeks", earned: streak >= 3 },
     { id: "halfway", title: "Halfway There", description: "Reach 50% of your program", earned: pct >= 0.5 },
     { id: "graduate", title: "Program Complete", description: "Finish every session of a program", earned: input.programTotal > 0 && pct >= 1 },
+    { id: "day3", title: "Three in a Row", description: "Reach a 3-day streak", earned: (input.dayStreak ?? 0) >= 3 },
+    { id: "day7", title: "Consistency Champ", description: "Reach a 7-day streak (planned rest days count)", earned: (input.dayStreak ?? 0) >= 7 },
+    { id: "century", title: "Century Club", description: "Log 100 sets", earned: (input.setsLogged ?? 0) >= 100 },
+    { id: "rest", title: "Rest Master", description: "Plan 5 recovery days", earned: (input.restDays ?? 0) >= 5 },
     { id: "challenger", title: "Challenger", description: "Complete a weekly challenge", earned: input.challengesCompleted >= 1 },
   ];
 }

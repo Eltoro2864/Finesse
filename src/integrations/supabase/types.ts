@@ -21,6 +21,7 @@ export type Database = {
           updated_at: string
           welcome_message: string
         }
+        ComputedFields: never
         Insert: {
           allow_access_requests?: boolean
           id?: number
@@ -41,6 +42,7 @@ export type Database = {
           joined_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           challenge_id: string
           joined_at?: string
@@ -81,6 +83,7 @@ export type Database = {
           target: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -124,6 +127,7 @@ export type Database = {
           started_on: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -174,6 +178,7 @@ export type Database = {
           name: string
           safety_notes: string | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -226,6 +231,7 @@ export type Database = {
           note: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -254,10 +260,12 @@ export type Database = {
           email: string
           id: string
           notifications_enabled: boolean
+          quiet_mode: boolean
           reminder_time: string
           status: Database["public"]["Enums"]["account_status"]
           workout_days: number[]
         }
+        ComputedFields: never
         Insert: {
           challenge_reminders?: boolean
           created_at?: string
@@ -265,6 +273,7 @@ export type Database = {
           email: string
           id: string
           notifications_enabled?: boolean
+          quiet_mode?: boolean
           reminder_time?: string
           status?: Database["public"]["Enums"]["account_status"]
           workout_days?: number[]
@@ -276,6 +285,7 @@ export type Database = {
           email?: string
           id?: string
           notifications_enabled?: boolean
+          quiet_mode?: boolean
           reminder_time?: string
           status?: Database["public"]["Enums"]["account_status"]
           workout_days?: number[]
@@ -292,6 +302,7 @@ export type Database = {
           program_id: string
           week: number
         }
+        ComputedFields: never
         Insert: {
           description?: string
           est_minutes?: number
@@ -332,6 +343,7 @@ export type Database = {
           owner_id: string | null
           weeks: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -369,6 +381,7 @@ export type Database = {
           day: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           day: string
           user_id: string
@@ -396,6 +409,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           enrollment_id: string
           id?: string
@@ -448,6 +462,7 @@ export type Database = {
           session_id: string
           sets: number
         }
+        ComputedFields: never
         Insert: {
           exercise_id: string
           hold_seconds?: number | null
@@ -499,6 +514,7 @@ export type Database = {
           set_number: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exercise_id?: string | null
@@ -554,6 +570,7 @@ export type Database = {
           user_id: string
           workout_days: number[]
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string
           equipment: string[]
@@ -586,6 +603,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -613,6 +631,7 @@ export type Database = {
           started_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string
           duration_seconds?: number
@@ -718,7 +737,7 @@ export type Database = {
         Returns: boolean
       }
       is_active: { Args: { _user_id: string }; Returns: boolean }
-      is_owner: { Args: never; Returns: boolean }
+      is_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       save_training_preferences: {
         Args: {
           _days: number[]

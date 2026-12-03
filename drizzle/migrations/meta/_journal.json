@@ -29,6 +29,13 @@
       "when": 1796000524777,
       "tag": "0003_open_access_and_training_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796341869769,
+      "tag": "0004_profile_quiet_mode",
+      "breakpoints": true
     }
   ]
 }

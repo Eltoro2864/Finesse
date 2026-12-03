@@ -73,7 +73,7 @@ function HomePage() {
       )}
 
       {s.program && <WeekStrip items={s.thisWeek} />}
-      <LevelCard logs={s.logs} />
+      {!me.data?.profile?.quiet_mode && <LevelCard logs={s.logs} />}
 
       {s.program && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -99,14 +99,14 @@ function HomePage() {
           </ul>
         </Card>
         <div className="space-y-4 md:col-span-2">
-          <Card>
+          {!me.data?.profile?.quiet_mode && <Card>
             <div className="flex items-center justify-between"><h3 className="font-semibold">Recent achievements</h3><Link to="/progress" className="text-xs font-semibold text-muted-foreground hover:text-foreground">All</Link></div>
             {ach.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">Complete your first workout to earn a badge.</p> : (
               <ul className="mt-3 space-y-2">{ach.slice(-3).reverse().map((a) => (
                 <li key={a.id} className="flex items-center gap-3"><span className="flex size-8 items-center justify-center rounded-full bg-accent/12"><Award className="size-4 text-accent" /></span><span className="text-sm font-medium">{a.title}</span></li>
               ))}</ul>
             )}
-          </Card>
+          </Card>}
           <Link to="/library" className="card-surface flex items-center justify-between p-5 transition-shadow hover:shadow-lift">
             <span className="flex items-center gap-3"><LibraryBig className="size-5 text-accent" /><span><span className="block font-semibold">Exercise library</span><span className="text-xs text-muted-foreground">Technique, variations, safety</span></span></span>
             <ArrowRight className="size-4 text-muted-foreground" />

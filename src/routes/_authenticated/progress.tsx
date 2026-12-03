@@ -2,7 +2,8 @@ import { LevelCard } from "@/components/finesse/LevelCard";
 import { createFileRoute } from "@tanstack/react-router";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
 import { Award, Lock } from "lucide-react";
-import { useChallenges, useSetLogs } from "@/lib/data";
+import { useChallenges, useMe, useRestDays, useSetLogs } from "@/lib/data";
+import { dayStreak } from "@/lib/xp";
 import { usePlanState } from "@/lib/plan-state";
 import { challengeProgress, computeAchievements, weekStreak } from "@/lib/achievements";
 import { addDays, startOfWeek, toISODate } from "@/lib/dates";
@@ -19,11 +20,14 @@ function ProgressPage() {
   const s = usePlanState();
   const sets = useSetLogs();
   const ch = useChallenges();
+  const rest = useRestDays();
+  const me = useMe();
+  const quiet = !!me.data?.profile?.quiet_mode;
   if (s.loading || sets.isLoading || ch.isLoading) return <Loading />;
   const logs = s.logs;
   const setRows = sets.data ?? [];
   const chDone = (ch.data?.list ?? []).filter((c) => ch.data?.joined.has(c.id) && challengeProgress(c, logs, setRows) >= c.target).length;
-  const ach = computeAchievements({ logs, programDone: s.done, programTotal: s.total, challengesCompleted: chDone });
+  const ach = computeAchievements({ logs, programDone: s.done, programTotal: s.total, challengesCompleted: chDone, dayStreak: dayStreak(logs, rest.data ?? []), setsLogged: setRows.length, restDays: (rest.data ?? []).length });
 
   const ws = startOfWeek(new Date());
   const weeks = Array.from({ length: 8 }, (_, i) => {
@@ -42,7 +46,7 @@ function ProgressPage() {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Private to you" title="Progress" />
-      <LevelCard logs={logs} />
+      {!quiet && <LevelCard logs={logs} />}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Workouts" value={logs.length} sub="completed" />
         <Stat label="Week streak" value={weekStreak(logs)} sub="consecutive weeks" />
@@ -72,7 +76,7 @@ function ProgressPage() {
         </Card>
       </div>
 
-      <Card>
+      {!quiet && <Card>
         <h3 className="font-semibold">Achievements</h3>
         <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
           {ach.map((a) => (
@@ -82,7 +86,7 @@ function ProgressPage() {
             </div>
           ))}
         </div>
-      </Card>
+      </Card>}
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
