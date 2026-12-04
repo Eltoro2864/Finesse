@@ -35,3 +35,4 @@ use the editor.
 - XP/levels/streaks are computed client-side from workout_logs and rest_days (src/lib/xp.ts), no stored XP — why: can't drift from real history and needs no migration.
 - Save training preferences and profile training days through one security-invoker transaction; keep preferences account-scoped to prevent cross-account personalization.
 - FINESSE Bot uses a browser-safe guidance engine until external inference spending is explicitly approved; label built-in guidance honestly and never simulate model answers.
+- Buddies and exercise-request reviews go through security-definer RPCs (my_buddies, send_buddy_request, review_exercise_request) — why: buddies see only name + weekly count, email lookup never reveals whether an account exists.

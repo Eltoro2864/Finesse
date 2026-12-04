@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, Loading, PageHeader } from "@/components/finesse/ui";
 import { cn } from "@/lib/utils";
+import { BuddiesCard, InstallCard } from "@/components/finesse/Community";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [{ title: "Settings — FINESSE" }, { name: "description", content: "Preferences, reminders and account." }, { property: "og:title", content: "Settings — FINESSE" }, { property: "og:description", content: "Preferences, reminders and account." }] }),
@@ -89,6 +90,8 @@ function SettingsPage() {
           <Switch aria-label="Quiet Mode" checked={!!p.quiet_mode} onCheckedChange={(v) => save({ quiet_mode: v })} />
         </label>
       </Card>
+      <BuddiesCard />
+      <InstallCard />
       <Card>
         <h3 className="font-semibold">Change password</h3>
         <form onSubmit={changePassword} className="mt-4 grid gap-3 md:grid-cols-3">

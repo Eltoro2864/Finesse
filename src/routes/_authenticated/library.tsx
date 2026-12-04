@@ -5,6 +5,7 @@ import { CATEGORY_LABELS, useExercises, useMe } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ExerciseRequestButton } from "@/components/finesse/Community";
 import { ExerciseForm } from "@/components/finesse/ExercisePicker";
 import { Input } from "@/components/ui/input";
 import { Loading, PageHeader, Pill } from "@/components/finesse/ui";
@@ -28,7 +29,7 @@ function Library() {
   const list = (ex.data ?? []).filter((e) => (!cat || e.category === cat) && (equipment === "all" || e.equipment === equipment) && (source === "all" || (source === "official" ? e.created_by === null : e.created_by !== null)) && (e.name + " " + e.description + " " + e.equipment).toLowerCase().includes(q.toLowerCase()));
   return (
     <div>
-      <PageHeader eyebrow={`${ex.data?.length ?? 0} exercises`} title="Library" action={<Button onClick={() => setCreating(true)}><Plus />New exercise</Button>} />
+      <PageHeader eyebrow={`${ex.data?.length ?? 0} exercises`} title="Library" action={<div className="flex flex-wrap gap-2">{!me.data?.isOwner && <ExerciseRequestButton />}<Button onClick={() => setCreating(true)}><Plus />New exercise</Button></div>} />
       <div className="relative"><Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, muscle or equipment" className="h-12 rounded-full bg-card pl-11" /></div>
       <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1">
         {[null, ...Object.keys(CATEGORY_LABELS)].map((c) => (

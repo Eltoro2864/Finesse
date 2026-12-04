@@ -36,6 +36,13 @@
       "when": 1796341869769,
       "tag": "0004_profile_quiet_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796347057122,
+      "tag": "0005_exercise_requests_and_buddies",
+      "breakpoints": true
     }
   ]
 }

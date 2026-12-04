@@ -15,6 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Pill, Loading } from "./ui";
+import { OwnerRequests } from "./Community";
 
 const newChallenge = () => ({ title: "", description: "", goal_type: "workouts", exercise_id: null as string | null, target: 3, start_date: todayISO(), end_date: toISODate(addDays(new Date(), 6)), is_active: true });
 
@@ -52,6 +53,7 @@ export function OwnerContent() {
   }
   return <div className="space-y-8">
     <div className="flex flex-wrap gap-2"><Button variant="outline" asChild><Link to="/plans"><Globe />Manage plans</Link></Button><Button variant="outline" asChild><Link to="/library">Manage exercises</Link></Button></div>
+    <OwnerRequests />
     <section>
       <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Challenges</h2><Button onClick={() => edit()}><Plus />New challenge</Button></div>
       {challenges.isLoading ? <Loading /> : challenges.isError ? <p className="mt-4 text-sm text-destructive">Challenges couldn't load. <Button variant="link" onClick={() => challenges.refetch()}>Retry</Button></p> : <ul className="mt-4 divide-y">{challenges.data?.map((challenge) => <li key={challenge.id} className="flex flex-wrap items-center justify-between gap-3 py-4">

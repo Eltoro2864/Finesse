@@ -8,7 +8,7 @@
 - [ ] Workout Plan Builder (core): plans w/ goals, weeks, workouts, library+custom exercises, unscheduled workouts, reorder/duplicate/delete, activate, per-plan progress; owner can publish, users keep personal plans
 - [x] XP, levels, ranks, rest-protected day streak (Home + Progress)
 - [x] Quiet Mode toggle + new milestone badges (3/7-day streak, Century Club, Rest Master)
-- [ ] Half 2: exercise request queue, workout buddies, PWA polish
+- [x] Half 2: exercise request queue, workout buddies (opt-in, weekly count only), install card
 - [ ] Progress, library, challenges, achievements, notifications
 - [ ] Profile/settings, owner admin (users, invitations, challenges, settings)
 - [ ] PWA install, testing & polish

@@ -36,6 +36,31 @@ export type Database = {
         }
         Relationships: []
       }
+      buddies: {
+        Row: {
+          addressee_id: string
+          created_at: string
+          id: string
+          requester_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          addressee_id: string
+          created_at?: string
+          id?: string
+          requester_id: string
+          status?: string
+        }
+        Update: {
+          addressee_id?: string
+          created_at?: string
+          id?: string
+          requester_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
       challenge_participants: {
         Row: {
           challenge_id: string
@@ -160,6 +185,40 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      exercise_requests: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          name: string
+          notes: string
+          reviewed_at: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string
+          reviewed_at?: string | null
+          status?: string
+          user_id?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string
+          reviewed_at?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       exercises: {
         Row: {
@@ -696,6 +755,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_buddy_request: { Args: { _id: string }; Returns: undefined }
       can_edit_program: { Args: { _pid: string }; Returns: boolean }
       can_read_program: { Args: { _pid: string }; Returns: boolean }
       can_register: { Args: { _email: string }; Returns: boolean }
@@ -738,6 +798,20 @@ export type Database = {
       }
       is_active: { Args: { _user_id: string }; Returns: boolean }
       is_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
+      my_buddies: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          display_name: string
+          incoming: boolean
+          link_id: string
+          status: string
+          workouts_this_week: number
+        }[]
+      }
+      review_exercise_request: {
+        Args: { _approve: boolean; _id: string }
+        Returns: undefined
+      }
       save_training_preferences: {
         Args: {
           _days: number[]
@@ -747,6 +821,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      send_buddy_request: { Args: { _email: string }; Returns: undefined }
     }
     Enums: {
       account_status: "pending" | "active" | "deactivated"
